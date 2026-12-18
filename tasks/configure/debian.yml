@@ -2,15 +2,17 @@
 - name: (Debian) Bind Apache to specified HTTP port
   ansible.builtin.lineinfile:
     path: "{{ apache_config_ports }}"
-    regexp: "^Listen 80$"
+    regexp: "^Listen (80|8080)$"
     line: "Listen {{ apache_port_http }}"
+  register: apache_debian_http_port
   when: ansible_os_family|lower == "debian"
 
 - name: (Debian) Bind Apache to specified HTTPS port
   ansible.builtin.replace:
     path: "{{ apache_config_ports }}"
-    regexp: "Listen 443$"
-    replace: "Listen {{ apache_port_https }}"
+    regexp: "^([ \t]*)Listen (443|8443)$"
+    replace: '\1Listen {{ apache_port_https }}'
+  register: apache_debian_https_port
   when: ansible_os_family|lower == "debian"
 
 - name: (Debian) Remove default virtualhost

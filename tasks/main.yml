@@ -47,6 +47,28 @@
     or systemd_restart|default(False) )
     and systemd_restart_setting is defined
 
+- name: Validate and apply changed Apache listen ports before proxy startup
+  when:
+    - not ansible_check_mode
+    - >-
+      ((apache_redhat_http_port | default({})) is changed)
+      or ((apache_redhat_https_port | default({})) is changed)
+      or ((apache_debian_http_port | default({})) is changed)
+      or ((apache_debian_https_port | default({})) is changed)
+  block:
+    - name: Validate Apache configuration
+      ansible.builtin.command:
+        argv:
+          - "{{ 'apache2ctl' if ansible_os_family == 'Debian' else apache_daemon }}"
+          - -t
+      changed_when: false
+
+    - name: Restart Apache to apply its configured listeners
+      ansible.builtin.systemd:
+        name: "{{ apache_daemon }}"
+        state: restarted
+        daemon_reload: true
+
 - name: Start and enable Apache service
   ansible.builtin.service:
     name: "{{ apache_daemon }}"
