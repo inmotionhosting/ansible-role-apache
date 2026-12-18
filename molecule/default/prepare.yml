@@ -1,0 +1,12 @@
+---
+- name: Start Apache on its package ports before converting to UltraStack
+  hosts: all
+  pre_tasks:
+    - name: Refresh Debian-family package indexes
+      ansible.builtin.apt:
+        update_cache: true
+      when: ansible_os_family == 'Debian'
+
+  roles:
+    - role: "{{ playbook_dir }}/../.."
+      use_ultrastack: false
