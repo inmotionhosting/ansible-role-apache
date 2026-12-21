@@ -2,13 +2,15 @@
 - name: (RedHat) Bind Apache to specified HTTP port
   ansible.builtin.lineinfile:
     path: "{{ apache_config }}"
-    regexp: "^Listen 80$"
+    regexp: "^Listen (80|8080)$"
     line: "Listen {{ apache_port_http }}"
+  register: apache_redhat_http_port
   when: ansible_os_family|lower == "redhat"
 
 - name: (RedHat) Bind Apache to specified HTTPS port
   ansible.builtin.lineinfile:
     path: "{{ apache_config_ports }}"
-    regexp: "^Listen 443 https$"
+    regexp: "^Listen (443|8443) https$"
     line: "Listen {{ apache_port_https }} https"
+  register: apache_redhat_https_port
   when: ansible_os_family|lower == "redhat"
